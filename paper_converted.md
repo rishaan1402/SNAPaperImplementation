@@ -1,0 +1,965 @@
+FutureGenerationComputerSystems118(2021)327–338
+Contents lists available at ScienceDirect
+FutureGenerationComputerSystems
+journal homepage: www.elsevier.com/locate/fgcs
+Influencemaximizationinsocialgraphsbasedoncommunity
+structureandnodecoveragegain
+ZhixiaoWanga,b,ChengchengSuna,JingkeXia,XiaocuiLic,∗
+aSchoolofComputerScienceandTechnology,ChinaUniversityofMiningandTechnology,Xuzhou,Jiangsu,221116,China
+bMineDigitizationEngineeringResearchCenteroftheMinistryofEducation,Xuzhou,Jiangsu,221116,China
+cWuhanNationalLaboratoryforOptoelectronicsandSchoolofComputerScienceandTechnology,HuazhongUniversityofScienceand
+Technology,Wuhan,430074,China
+a r t i c l e i n f o
+Articlehistory:
+Received2July2020
+Receivedinrevisedform11January2021
+Accepted17January2021
+Availableonline22January2021
+Keywords:
+Socialgraph
+Influencemaximization
+Overlappingcommunity
+Topologicalpotentialfield
+Nodecoveragegaina b s t r a c t
+Influencemaximizationisanoptimizationproblemintheareaofsocialgraphanalysis,whichasks
+tochooseasubsetof kindividualstomaximizethenumberofinfluencednodesattheendofthe
+diffusionprocess.Asindividualswithinacommunityhavefrequentcontactandaremorelikelyto
+influenceeachother,community-basedinfluencemaximizationhasattractedconsiderableattentions.
+However,thiskindofworksignorestheroleofoverlappingnodesincommunitystructure,resultingin
+performancedegradationinseedsselection.Inaddition,manyexistingcommunity-basedalgorithms
+identifythefinalseedsonlyfromtheselectedimportantcommunities,ortheyneedtoleveragethe
+weightsbetweenlocalspreadandglobalspreadofanode.Itisdifficulttosetsuitablescalesfor
+importantcommunitiesortodeterminetheweightsfordifferentspread.Inthispaper,weproposea
+novelinfluencemaximizationapproachbasedonoverlappingcommunitystructureandnodecoverage
+gain.Firstly,socialgraphsarepartitionedintodifferentoverlappingcommunitiesbythealgorithmof
+nodelocationanalysisintopologicalpotentialfield.Secondly,anodecoveragegainsensitivecentrality
+measureisputuptoevaluatetheinfluenceofeachnodelocallywithinitsbelongingcommunities,
+whichavoidstheproblemoflocalspreadandglobalspread.Finally,seednodesaredirectlyselected
+bycombiningthedetectedcommunitystructurewiththepre-designedstrategy,withoutimportant
+communities identification. The comprehensive experiments under both the Uniform Independent
+CascademodelandtheWeightedIndependentCascademodeldemonstratethatourproposedapproach
+can achieve competitive influence spread, outperforming state-of-the-art works. Furthermore, our
+proposedapproachexhibitsstableperformanceongraphswithdifferentscalesandvariousstructural
+characteristics.
+©2021ElsevierB.V.Allrightsreserved.
+1. Introduction
+Socialinfluenceisthephenomenonthatone’semotionsor
+opinionscaninducehis/herfriendstobehaveinasimilarway[1].
+Theprevalenceofsocialgraphshaspromptedmuchattentionas
+theyplayanimportantroleininformationdiffusion[2].Influence
+Maximization(IM)aimstofindasetof kinfluentialnodes(called
+seedset)fromsocialgraphstomaximizetheexpectednumber
+ofinfluencednodesunderacertainpropagationmodel[3].Due
+toitsimmenseapplicationpotentialinvariousdomains,suchas
+viralmarketing,targetadvertisement,rumorcontrolandsocial
+recommendation, IM has been extensively studied in the past
+decade.
+Inrecentyears,theproblemofinfluencemaximizationhas
+somevariants,suchasthecontext-awareIM[4],whichcombines
+∗Correspondingauthor.
+E-mailaddress: lxc@cumt.edu.cn(X.Li).theinformationoflocation[5],userinterest[6],andtopic[7]
+toimprovetheeffectiveness.Therearealsosomeothervariants
+suchasbudgetedIM[8],competitiveIM[9]andfairIM[10].
+However,inthispaper,weonlyfocusonthegeneralIMproblem
+whichaskstoselectasubsetof kindividualsforinitialactivation
+tomaximizethenumberofinfluencednodesattheendofthe
+diffusionprocessunderagivenspreadingmodel.
+Kempeetal.[11]hasproventhatIMisaNP-hardproblem
+andtheyproposedagreedyalgorithmwithanapproximationof
+(1−1/e)tosolvetheproblem.Afterthat,manygreedy/heuristic
+techniques[12–18]areproposedtoprovidenear-optimalsolu-
+tions.Therich-clubphenomenon(asmallnumberofnodeswith
+large numbers of links tend to connect with each other) [19]
+is crucial to the IM problem. This phenomenon leads to the
+effectthatifitonlyselectshigh-evaluatedindividualsasseeds,
+thefinalinfluencespreadwouldbefarfromsatisfying.Inother
+words,high-degreenodesusuallypossesshighindividualinflu-
+encewhilealsotendtoconnectwitheachother.Theirinfluenced
+https://doi.org/10.1016/j.future.2021.01.025
+0167-739X/ ©2021ElsevierB.V.Allrightsreserved.
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+areas will thus be highly overlapped. Greedy algorithms [11–
+14,20,21]utilizeMonte-Carlosimulationstoensuretheperfor-
+mance,whichistimeconsumingandlimitsitsapplicationon
+large-scalegraphs.Heuristicalgorithms[12,15,22]devisevarious
+measurements to estimate the influence spread of each node
+insteadofrunningheavyMonte-Carlosimulationsthatheavily
+dependsonthestructurecharacteristicsofgraphsandcannot
+guaranteetheperformance.
+Socialgraphsexhibitnaturalcommunitystructures,i.e.,con-
+taininggroupsofnodesthathavedenserconnectionswithineach
+groupandfewerconnectionsbetweengroups[23].Becauseof
+theusefulcharacteristicsofcommunitystructureinsocialgraphs,
+someattentionshavebeenmadetoincorporatetheroleofcom-
+munitiesininfluencemaximizationproblem[24–28].Compared
+with traditional greedy/heuristic methods, community-based
+methods can reduce the computational time and increase the
+performance [29]. However, there still remain some unsolved
+problemsforthiskindofmethods:(1)Whenpartitioningasocial
+graphintocommunities,moststate-of-the-artcommunity-based
+researches[24–28]didnottakeintoconsiderationtheroleof
+overlappingnodes,i.e.,theyusuallyevaluateanode’sinfluence
+onlywithinitsowncommunity.Infact,theoverlappingnodesare
+tiesthatconnectdifferentcommunitiesandbuildtheirspreading
+paths.Theignoranceoftheseoverlappingnodeswilldecrease
+theaccuracyofseedselectionandtheperformanceofinfluence
+spread. (2) When evaluating an individual’s influence spread
+orselectaseednode,manystate-of-the-artcommunity-based
+worksneedsomeadditionalinformationbeyondthegraphitself.
+For example, the number of important communities and the
+scaleofcandidateseednodesin[24]and[25],theweightsof
+local(intra-community)influenceandglobal(inter-community)
+influencein[26]and[27],etc.Actually,itisdifficulttosetsuitable
+valuesinadvance.
+Motivatedbytheaboveobservations,thispaperproposesa
+novelinfluencemaximizationframeworkforsocialgraphsbased
+onCommunitystructureandNodeCoverageGain,namelyCNCG.
+Firstly,overlappingcommunitystructureisdetectedbythealgo-
+rithmofnodelocationanalysisintopologicalpotentialfield[30].
+Secondly,anodecoveragegainsensitivecentralitymeasureis
+presentedtoestimatetheinfluencespreadofeachnodewithin
+belongingcommunities.Finally,seednodesaredirectlyselected
+fromdifferentcommunitiesbasedontheresultsofnodeinflu-
+enceevaluation.
+Themaincontributionsofthispaperaresummarizedasfol-
+lows:
+(1)Theproposedapproachadoptstheoverlappingcommunity
+structureforfurtheridentifyingseednodes,whichcould
+avoidtheeffectoftherich-clubphenomenonattheinter-
+communitylevel.Sinceoverlappingnodesarethetiesthat
+connectdifferentcommunitiesandalsobuildtheirspread-
+ingpaths,wepointoutthattheseoverlappingnodesare
+importantfortheIMproblem.Puttingemphasisonthese
+overlapping nodes would improve the accuracy of seed
+selectionandtheperformanceofinfluencespread,which
+isalsoverifiedbytheexperimentalresults.
+(2)Theproposedapproachpresentsanodecoveragegainsen-
+sitivecentralitymeasuretoevaluatetheinfluenceofeach
+nodelocallywithinitsowncommunity,whichcouldef-
+fectivelyavoidtheeffectoftherich-clubphenomenonat
+the intra-community level. The proposed centrality only
+involvesanode’sneighborswithinitsbelongingcommu-
+nities.Thus,theoverlappingnodesaremoreeasilytobe
+selectedasseedsinanaturalmannersincetheybelong
+toseveralcommunities.Moreover,theproposedapproach
+doesnotneedtoleveragetheweightsbetweenlocalandglobalspread,nortoidentifyimportantcommunitieswith
+amanuallydefinedthreshold,whichachievesbettergen-
+eralityandstability.
+Experimental results under both the Uniform Independent
+Cascademodel(UICmodel)andtheWeightedIndependentCas-
+cademodel(WICmodel)demonstratetheperformanceofour
+proposedapproach.WiththeseednodesselectedbyCNCG,we
+cangetthesatisfactoryinfluencespread,outperformingthestate-
+of-the-artmethods.Furthermore,ourproposedCNCGapproach
+hasstableperformanceonvarioussocialgraphs.
+Theremainderofthispaperisorganizedasfollows.Section2
+reviewstherelatedworks.Section3describesourproposedap-
+proachindetails.Section4presentstheexperimentalresultsun-
+derboththeUICmodelandtheWICmodel.Thefinalconclusions
+cometoinSection5.
+2. Related works
+Kempe et al. [11] first proved that the IM problem is NP-
+hard. They proposed the Greedy algorithm which obtains the
+approximaterealinfluenceforanygivennodesetthroughalarge
+numberofMonte-Carlosimulations.TheyalsoprovedthattheIM
+problemismonotonesubmodularandGreedyisthusguaranteed
+tobewithinabout(1 −1/e)oftheoptimalsolutiontheoretically.
+However,theGreedyisveryinefficienttodealwithlargenet-
+works.Later,Leskovecetal.[13]presentedCELFalgorithmwhich
+is700timesfasterthantheGreedy.Thereasonisthattheyex-
+ploitedthesubmodularityoftheIMproblemandprunedalarge
+numberofunnecessarysimulations.Moreover,Goyaletal.[14]
+presentedCELF++toimprovetheruntimeofCELF.TheCELF++
+extendsCELFtoincludethemarginalgainwiththenodethathas
+theprevioushighestvalue.Thisapproachachievesbetterpruning
+whileonlybringinglimitedimprovementsempirically[31].To
+reduce the runtime of Greedy, some researchers use a large
+numberofnetworksnapshotsratherthanpruningtheMonte-
+Carlosimulations.Chenetal.[12]firstpresentedthisideaand
+proposedNewGreedywhichconstructsanumberofsnapshotsto
+approximateanode’srealinfluence.TheStaticGreedyproposed
+byChengetal.[21]producesthosesnapshotsatfirsttoperform
+all subsequent evaluations. They need fewer snapshots of the
+networkcomparedwithNewGreedyempirically.However,when
+anetworkislarge,thenumberofsnapshotsthatthesealgorithms
+requiremayheavilychallengethecomputermemory.
+Astheinfluenceofanodecouldbeevaluatedeasierandfaster
+inasmallsubgraphthanintheoriginalfullgraph,community-
+based solutions have been developed for solving IM problem
+inrecentyears.Thiskindofapproachescouldbringdownthe
+problemintothecommunitylevelbyusingcommunitydetection
+ofthesocialgraphasanintermediatestep[32].
+Thefirststudytowardthecommunity-basedsolutionispro-
+posedbyWangetal.[20].Theydetectcommunitiesbasedon
+informationpropagationandthenselectpartsofcommunities
+forfindinginfluentialnodes.Lateron,manycommunity-based
+algorithmsappear.Tosimplifyseedselection,ComPath[24]iden-
+tifiesthemostinfluentialcommunitiesandcandidateseednodes.
+Final seed set is obtained based on the intra distance among
+thecandidateseednodes.Asimilarapproachcanbefoundin
+FSIM[25],whichusesthebetweennesscentralitymeasuretose-
+lectalimitednumberofcommunitiesasimportantcommunities.
+Thensomenodesfromimportantcommunitieswillbeselectedas
+candidateseednodes.DifferentfromComPath,thefinalseedset
+ofFSIMisobtainedbynodeimportancecomparison.However,
+itisdifficulttodeterminethepropervaluesforthenumberof
+importantcommunitiesandcandidateseednodes.
+Bozorgietal.[28]proposedanothercommunity-basedmethod
+namedINCIM,whichalsoexploitsthecommunitystructureof
+328
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Table 1
+Notationsusedinthispaper.
+Notation Definition
+G Socialgraph
+V,ENodesandedgesof G
+n Numberofnodesin G
+m Numberofedgesin G
+⟨d⟩Theaveragedegreeof G
+cc Theclusteringcoefficientof G
+dmax Themaxdegreeof G
+φ(vi)Thetopologicalpotentialofnode vi
+C Thecommunitystructureof G
+Ci Theithcommunityofin C
+c Thetotalcommunitynumberof C
+vi Anodeincommunity Ci
+N(v) Theneighborsof v
+Ni(v) Theneighborsof vincommunityCi
+Cover(vi) Thenodecoverageof vi
+Gain(vi) Thenodecoveragegainof vi
+S Theseedset
+¯S Thesetofnon-seednodes
+MciThenodewithmaximumgainwithinthecommunity Ci
+MgrThenodewithmaximumgaininthewholenetwork
+whichcomesfrom Cr
+k Thetotalnumberofseednodes
+pc ThespreadingthresholdofanetworkundertheUICmodel
+graphtofindtheinfluentialcommunities.ComparedwithCom-
+PathandFSIM,INCIM[28]findsinfluentialnodesbasedonacom-
+binationoflocal(intra-community)andglobal(inter-community)
+influence evaluation. Later, Shang et al. [26] provided a
+community-based framework named CoFIM for IM problem,
+whichdividestheinfluencepropagationprocessintotwophases:
+seeds expansion and intra-community propagation. The first
+phaseistheexpansionofseednodesamongdifferentcommu-
+nities,andthesecondphaseistheinfluencepropagationwithin
+communities.Theoverallinfluenceofaseednodeisevaluated
+by the combination of the influence during the two phases.
+To improve CoFIM [26], Shang et al. [27] proposed a similar
+framework IMPC with accelerating techniques, which divides
+theinfluencediffusionprocessintotwophases:multi-neighbor
+potentialbasedseedsexpansionandintra-communityinfluence
+propagation.Theyalsoprovideanobjectivefunctiontoevaluate
+theoverallinfluenceasacombinationoftheinfluenceduringthe
+twophases.Forthiskindofmethods,theparametersweighting
+localandglobalinfluence(suchas γinCoFIM, αandβinIMPC)
+aredifficulttopredefine.
+Moreimportantly,thecommunity-basedmethodsmentioned
+aboveignoretheroleofoverlappingnodesincommunitystruc-
+ture.Theyusuallyevaluateanode’sinfluenceonlywithinitsown
+community.Infact,theoverlappingnodesaretiesthatconnect
+differentcommunitiesandbuildtheirspreadingpaths.Theigno-
+ranceoftheseoverlappingnodeswilldecreasetheaccuracyof
+seedselectionandtheperformanceofinfluencespread.
+3. Methods
+Inthissection,weproposeanovelinfluencemaximization
+approachforsocialgraphs.Firstly,wepartitiontheinputsocial
+graphintoaseriesofcommunitieswiththealgorithmofnode
+locationanalysisintopologicalpotentialfield.Secondly,weput
+upanodecoveragegainsensitivecentralitymetrictoevaluate
+theinfluenceofeachnodewithinitslocalcommunity.Finally,
+weselectseednodesfromdifferentcommunitiesbycombining
+thedetectedcommunitystructurewiththepre-designedseed
+nodesstrategy.Detaildescriptionsoftheproposedapproachwill
+beprovidedinthefollowingsubsection.Table1listsmostofthe
+notationsusedinthispaper.3.1. Communitydetection
+There are many kinds of community detection algorithms.
+Due to the inherent advantages in terms of performance, the
+topologicalpotentialbasedmethodshaveattractedconsiderable
+attentions[30,33].Weproposedanoverlappingcommunityde-
+tectionalgorithmbasedonnodelocationanalysisinthetopolog-
+icalpotentialfieldinourpreviouswork[30]whichcandetectthe
+overlappingcommunitystructureaccuratelyandprovideoverall
+good-standingperformance.Therefore,weadoptthisalgorithm
+topartitionsocialgraphsintooverlappingcommunitiesinthis
+paper.
+A social graphGcan be denoted as G=(V,E), whereV
+representsthenodesin GandEreferstotheedgesthatlinkthese
+nodes.Inmanyresearchfields,thetopologicalpotentialfieldis
+usedasamathematicalmodeltodescribethenon-contactin-
+teractionsbetweenobjects[33].Sincethenodesofsocialgraphs
+arenotisolatedbutlinkedbyedges,weusetopologicalpotential
+fieldmodeltodescribetheinteractionsamongthesenodes.Each
+nodeisregardedasafieldsourcewhichcreatesapotentialfield
+arounditself[30].Allnodesinteractwitheachother,forminga
+fieldcalledthetopologicalpotentialfield.
+Definition 1(Topological Potential ).Given a social graph G=
+(V,E)anditscorrespondingtopologicalpotentialfield,thetopo-
+logicalpotentialofnode viisdefinedas[30]:
+φ(v)=∑
+u∈Gm(u)∗e−(hvuσ)2(1)
+where φ(v)representsthetopologicalpotentialof v,nrefersto
+thetotalnumberofnodesin G,m(u)denotestheweightof u,hvu
+indicatesthenumberofhopsbetweennodes vandu,andσisan
+impactfactorusedtocontroltheimpactscopeofnodes.
+AnobjectinPhysicshasitsinherentmasspropertieswhile
+itdoesnotworkfornetworknodesindatascience.Therefore,
+weassociatenodemasswithitsimportanceinthenetworkand
+measureitviathePageRankalgorithm[34]as:
+m(v)=dp∑
+u∈N(v)m(u)
+|N(u)|+(1−dp) (2)
+wheredp(thedampingfactor)is0.85accordingto[34]and N(v),
+N(u)denotestheneighborsof vandurespectively.
+Besides,ifhvu>⌊3σ/√
+2⌋,thetopologicalpotentialcompo-
+nentproducedbynode vjonviwillbeveryweakandcanbe
+ignoredaccordingtothethree-sigmaruleandtheGaussianfunc-
+tion[30].Theimpactfactor σcontrolstheimpactscopeofeach
+fieldsourceandthusdeterminesthedistributionoftopological
+potential.If σistoosmall,eachfieldsourcecanonlyimpacta
+limitedscopeofnodes.When σiscloseto0,eachsourcecan
+onlyhaveanimpactonthemselves.If σistoolarge,everysource
+wouldimpactallnodesinthenetwork,whichisnotreasonable
+inthereal-worldscenarios.Therefore,anappropriatevalueis
+neededfortrulyreflectingthestructuralcharacteristicsofthe
+social graph. Similar to other works, potential entropy [30] is
+adoptedtoselecttheoptimalvalueoftheimpactfactor σ.
+Wehaveanalyzedthecharacteristicsofthetopologicalpo-
+tentialfieldinourearlierwork[30]andfoundthatitpresentsa
+naturalpeak–valleystructure.Nodeswithlargepotentialvalues
+alwayslocateatrelativelyhighpositionsofthefield.Conversely,
+nodeswithsmallpotentialvaluesalwayslocateatrelativelylow
+positions[30].Wecanpartitionsocialgraphsintooverlapping
+communities based on node location analysis in the topologi-
+calpotentialfield.Generallyspeaking,nodesinthetopological
+potentialfieldareclassifiedintothreecategories,namely,Peak,
+Slope,andValley.ThePeakarenodeswhosepotentialislocally
+329
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+maximal.Analogically,TheValleyarenodeswhosepotentialis
+locallyminimal.ThenodesneitherbelongtoPeakorValleyare
+Slope.Similartoacontourmap,aPeakanditssurroundingSlopes
+form a ‘‘hill’’, which corresponds to a community in network
+structure.Valleysarethebordersofthose‘‘hills’’,whicharethus
+theoverlappingbordersofcommunities.Formoredetailsabout
+nodelocationanalysis,pleaserefertoourearlierworksin[30]
+and[33].
+3.2. Nodecoveragegainevaluation
+Basedonthedetectedcommunitystructure,wecanfurther
+identify the influential nodes. On one hand, Wang et al. [20]
+foundthatthedifferencebetweeninfluenceinitscommunity
+andinfluenceinthewholegraphissmall.Oketal.[35]also
+pointedoutthatitisnecessarytofindseedsaccuratelyforthe
+localgraphsratherthanglobalgraphs.Ontheotherhand,the
+overlapping nodes are the ties that connect different commu-
+nitiesandbuildtheirspreadingpaths.Theignoranceofthese
+overlappingborderswilldecreasetheaccuracyofinfluentialnode
+identification.Therefore,weproposedanovelcentralitymeasure,
+whichputemphasisontheoverlappingnodes,toevaluatethe
+influenceofeachnodelocallywithinitsbelongingcommunities.
+Definition 2(SingleNodeCoverage ).Givenasocialgraph G=
+(V,E),C= {C1,C2,C3, . . .}isthecommunitystructureof G.The
+coverageofasinglenode visdefinedas:
+Cover(v)={
+u∈N(v)⏐⏐u∈⋃
+v∈CiCi}
+=⋃
+v∈CiNi(v) (3)
+whereCover(v)denotesthesinglenodecoverageof v,Nirefers
+totheneighborsof vthatbelongtocommunity Ci.
+Definition 3(NodeSetCoverage ).Givenasocialgraph G=(V,E),
+C= {C1,C2,C3, . . .}is the community structure of G. There
+is a node setSconsisting of nodes that may from different
+communities.Thecoverageofnodeset Sisdefinedas:
+Cover(S)={⋃
+v∈CiNi(v)⏐⏐v∈S}
+=⋃
+v∈SCover(v). (4)
+Definition2showsthatthesinglenodecoverageistheset
+ofanode’sneighborsthatsharethesamecommunity.Thus,the
+overlapping nodes are emphasized in a natural manner since
+theybelongtoseveralcommunities.Definition3showsthatthe
+nodesetcoverageistheunionofthesenodes’singlecoverage
+ratherthanaddinguptheirnumbers.Accordingtotherich-club
+effect,high-evaluatednodestendtoconnectwitheachotherand
+thussharelotsofcommonneighbors.Thiseffectcouldbegreatly
+mitigatedwhenapplyingthenodesetcoveragetoselectseed
+nodes.
+Definition 4(NodeCoverageGain,ShortforGain ).Givenasocial
+graphG=(V,E)andthesetofselectedseeds S.Thecoverage
+gainofnode visdefinedas:
+Gain(v)=⏐⏐⏐Cover(S)⋃
+Cover(v)⋂¯S⏐⏐⏐−⏐⏐Cover(S)⏐⏐(5)
+whereGain(v)denotesthenodecoveragegainof vk
+i,Cover(S)
+refers to the coverage of seed set S,Cover(v) represents the
+coverageofnode v,¯Sisthesetofnon-seednodes, ¯S=V\S.
+Theabovethreedefinitionsrevealthatthecoverageofanode
+depends on its neighbors. Usually, the bigger a node’s degree
+is, the larger its coverage will be. The gain of a node reflects
+thepotentialinfluencespreadgainifaddedtotheseedset.A
+largercoveragedoesnotalwaysimplyabiggergain.AccordingtoDefinition4,onlythenodewithabiggaincanbeselectedas
+aseednodetomaximizetheinfluencespread.
+TakeFig.1asasimpleexampletoillustratethenodecov-
+erage gain evaluation. In Fig. 1(a), the degree of node15 is
+thebiggestinthisschematicgraph,therefore,itisselectedas
+seedpreferentially.Thecoverageof node15,i.e.Cover(15)=
+{10,11,12,13,14,16,17,18,20,22,23,24}.Oncenode15isse-
+lectedasseednode,thegainofothernodeswillbeupdated.
+Gain(22)=|{19,21}|=2,asshowninFig.1(b). Gain(5)=
+|{1,2,3,4,6}|=5,asshowninFig.1(c).Obviously,weshould
+selectthenode5asthesecondseedratherthan node22,although
+thelatterhasverylargedegree.Thus,therich-clubeffectcanbe
+avoidedefficiently.
+3.3. Seedselection
+Thecommunitydetectiondividesthesocialgraphintoaseries
+ofcommunitiesandthenthegainofeachnodeisevaluatedvia
+nodecoveragegain.Fortheseedselection,weutilizetheresults
+ofcommunitydetectionandnodecoveragegainevaluationto
+selectappropriatenodesasseeds.Inordertoavoidtherich-club
+effectandmaximizetheinfluencespread,seednodesshouldbe
+selectedamongalllocalcommunities,ratherthanonlyfromafew
+so-calledimportantcommunities.Thethree-stepseedselection
+strategyisdescribedasfollows:
+Step 1:Eachcommunityhasalargest-gainnodewithinitself.
+If the gain values of these nodes are different from
+eachother,thenodewiththemaximumgainwillbe
+preferentiallyselectedasanewseed.
+Step 2:Ifthereismorethanonenodehavingthesamemaxi-
+mumgaininthewholenetworkinStep1,thenodefrom
+thecommunitywheretheredoesnotexistanyother
+seedswillbeselectedasanewseed.
+Step 3:Ifthereismorethanonenodehavingthesamemaxi-
+mumgaininthewholenetworkandeachcorresponding
+communityhasatleastoneseedinStep2,thenode
+fromthecommunitywiththelargestscale(i.e.,number
+ofnodes)willbeselectedasanewseed.
+Forthefirststep,ifanodehasthemaximumgainvalue,it
+mustbethemostinfluentialnodeandshouldbepreferredas
+seed.Forthesecondandthirdsteps,weshouldgivepriorityto
+the community with large scale and none seeds. It should be
+notedthatthisthree-stepstrategyonlyselectsoneseednode
+eachtime.Afteraseednodeisselected,thecoveragegainofthe
+remainingnodeswillbeupdatedforthenextselection.
+3.4. Algorithmdescription
+Thepseudo-codeofourproposedalgorithmisdescribedas
+follows.
+3.5. Complexityanalysis
+InAlgorithm1,line(1)istheinitialization,lines(2)–(7)iden-
+tifythenodewithmaximumcoveragegainofcommunitylevel,
+thecomplexityis O(n⟨d⟩),ndenotesthenumberofnodesinthe
+socialgraph, ⟨d⟩referstotheaveragedegreeofthesocialgraph.
+Lines(8)–(16)selectthe kseednodesiteratively.Supposetheso-
+cialgraphisdividedinto ccommunitiesandthenumberofnodes
+inthelargestcommunityis l.Inthefirstiteration,thenodewith
+maximaldegreeisselectedasseed.Fortherest k−1timesiter-
+ations,weneedtorecalculatethenodes’gainofonecommunity
+ateachiteration,thetimecomplexityis O((k−1)l⟨d⟩).Thus,the
+totalcomplexityofAlgorithm1is O(n⟨d⟩)+O((k−1)l⟨d⟩)=
+O((kl+n)⟨d⟩).
+330
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Fig. 1.Asimpleexampleofnodecoveragegainevaluation.
+Algorithm 1:Influencemaximizationbasedoncommunitystructureand
+nodecoveragegain
+Input:NetworkG=(V,E),Communitystructure C,theseedsizek
+Output:Thesetofseednodes S
+InitializeS←Ø;
+ForeachCi∈Cdo//CireferstotheithcommunityofC
+Mci=argmax {Gain(vi)|vi∈Ci};
+//Mcireferstothenodewithmaximumcoveragegainin Ci
+U=U⋃{Mci};
+//Ureferstothesetofthenodeswithmaximumgainineach
+community
+End for
+Fori=ltokdo
+selecttheseednode MgrfromUwiththestrategyinSection3.3;
+//Mgrreferstothenodewithmaximumgaininwholenetworkthat
+fromCr
+S=S⋃{
+Mgr}
+;
+ForeachCithatMgrbelongsto do
+updateMciinU;
+//findinganewnodewiththemaximumcoveragegainin Ci
+End for
+End for
+4. Experiments
+4.1. Datasetsandmodels
+Datasets.Inthispaper,sevenrealworldnetworkswithdif-
+ferentsizesandvariousstructurecharacteristicsareselectedto
+evaluatetheperformanceofourproposedapproach.
+(1)NetScience1:Thisisaco-authorshipnetworkofscientists
+innetworktheoryandexperiments.
+(2)Yeast1:ThisistheYeast’sproteininteractionnetwork.
+(3)Power1:Thisisapower-topologynetworkoftheWestern
+StatesPowerGridoftheUnitedStates.
+(4)CaGrQc1:ThisisacollaborationnetworkofarXivGeneral
+Relativity.
+(5)NetHept2:ThisisacollaborationnetworkofarXivHigh
+EnergyPhysics-Theory.
+(6)Brightkite1: This network contains user–user friendship
+relations from Brightkite, a location-based social graph-
+ingserviceproviderwhereuserssharedtheirlocationsby
+checking-in.
+1http://snap.stanford.edu/data.
+2http://konect.uni-koblenz.de/networks/.Table 2
+Detailinformationofsevenreal-worldnetworks.
+Networksn m ⟨d⟩dmaxcc p c
+NetScience 1589 2742 3.4512 34 0.6378 0.322
+Yeast 2361 6646 5.6298 64 0.1301 0.070
+Power 4941 6594 2.6691 19 0.0801 0.437
+CaGrQc 5242 14496 5.5307 81 0.5296 0.090
+NetHept 15233 31376 4.1195 64 0.4984 0.075
+Brightkite 58228 214078 7.3531 1134 0.1723 0.015
+Wordnet 146005 656999 8.9997 1008 0.6021 0.020
+(7)Wordnet2: This network depicts the relations of lexical
+wordsfromtheWordNetdataset.
+Detailinformationofthesesevennetworksaredescribedin
+Table2.n,mrefertothenumberofnodesandedges,respec-
+tively; ⟨d⟩,dmaxrepresenttheaveragedegreeandthemaxdegree,
+respectively;ccreferstotheclusteringcoefficient; pc[36]de-
+notes the spreading threshold under the UIC model, which is
+determinedasthepositionofthemaximumofthesusceptibility⟨
+S2⟩
+/⟨S⟩2where ⟨S⟩,⟨S2⟩representthe1stand2ndmomentof
+theoutbreaksizedistributioncomputedforrandominitialsingle
+spreaders.
+In this paper, two spreading models are involved for eval-
+uatingtheinfluencespread,i.e.theUniformIndependentCas-
+cademodel(UICmodelforshort)andtheWeightedIndependent
+Cascademode(WICmodelforshort)[11].
+IntheUICmodel,thespreadingprocessstartswiththeinitial
+setSconsistingofkactivenodes.Let Aibethesetofnodesthat
+areactivatedinthe ithround,andA0=S.Wheni>0,allnodes
+inAi−1willhaveonlyonechancetoactivateeachofitsinactive
+neighbors(whichdonotbelongto Ajfor0 ≤j≤i)witha
+constantinfluenceprobability.Ifsucceed,theactivatedneighbor
+willbemergedto Ai.Thewholeprocessendswhen Aiisempty.
+TheWICmodelworksjustliketheUICmodel,onlythatthe
+influence probability is not constant but the reciprocal of the
+degreeofeachbeingactivatednode.Thus,intheWICmodel,
+nodeswithasmallerdegreeareeasiertobeactivated.
+4.2. Baselinealgorithms
+Fivestate-of-the-artmethodsareselectedasbaselinealgo-
+rithms,includingDegree,LIR[16],DegreeDiscount(DDforshort)
+[12],ProbDegree(ProbDforshort)[17]andCoFIM[26].Inaddition
+totheabovefivebaselinealgorithms,asimplifiedversionofour
+331
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+proposed approach is also selected as baseline algorithm. The
+briefintroductionofthesealgorithmsareasfollows.
+Degree: A classic influence maximization algorithm which
+selectsthetop−klargestdegreenodesastheseeds.
+LIR[16]:Asimpleandfastinfluencemaximizationalgorithm
+whichdirectlypicksthelocalleaderwithbiggestdegreeasseeds.
+DD [12]: An improved version of the Degree algorithm. It
+addsadiscountprocesstoavoidtherich-clubeffect.Ifanode
+isselectedasseed,theDDalgorithmwilldiscountthedegreeof
+itsneighbors.
+ProbD [17]: An improved version of the Degree algorithm
+whichtakesintoaccountthedegreeofanodeanditsneighbor’s.
+Theinfluenceofanodedependsonitsdegree,neighbors’degree
+andtheinfluenceprobability.
+CoFIM [26]: A community-based framework for influence
+maximization on large-scale graphs. It contains two diffusion
+phases:thefirstphaseistheexpansionofseednodesamong
+different communities, and the second phase is the influence
+propagationwithincommunities.
+CELF++[14]:Agreedy-basedmethodthatimprovesCELFin
+termsoftimecost.Thismethodalsoguaranteesthattheinfluence
+spreadisatleast(1 −1/e)oftheoptimalresults.
+NCG: A simplified version of our proposed CNCG method
+whichdoesnotcontainthestepofcommunitydetectionandthe
+coveragegainofeachnodeisevaluatedwithinthewholegraph,
+ratherthanlocallywithinitsowncommunity.Inotherwords,the
+wholenetworkisviewedasasinglecommunity.
+4.3. TestsundertheUICmodel
+WeevaluatetheperformanceofourproposedCNCGapproach
+undertheUICmodelandcompareitwiththebaselinealgorithms.
+Firstly, we vary the size of seed nodes kfrom 5 to 50 to
+evaluatetheinfluencespreadofdifferentalgorithms.Inallex-
+periments,weruntheMonte-Carlosimulation10,000timesto
+obtainthenear-stableinfluencespread.Theinfluenceprobability
+is set with the spreading threshold pc. According to [26], the
+parameter γofCoFIMisset3.Fig.2showsthecorresponding
+resultsonsevennetworks,includingNetScience,Yeast,Power,
+CaGrQc,NetHept,BrightkiteandWordnet.X-axisrepresentsthe
+seednodessize kandY-axisreferstotheinfluencespread.For
+NetSciencenetwork(Fig.2(a)),theinfluencespreadofDegree,
+LIR,DDandProbDalgorithmsaresmallerthanthatofotherfour
+algorithms.ForYeastnetwork(Fig.2(b)),LIRexhibitstheworst
+performance, while Degree and ProbD are not so well either.
+CNCGisevenbetterthantheCELF++whoseperformanceistheo-
+reticallyguaranteed.InPowernetwork(Fig.2(c)),whentheseed
+nodessizekissmallerthan20,Degreealgorithmcanmaintain
+relativelystableperformance.Otherwise,itcannotguaranteethe
+accuracyofseedselection,decreasingtheinfluencespread.In
+CaGrQcnetwork(Fig.2(d)),bothDegreeandDDshowanobvi-
+ouslypoorinfluencespread.InNetHeptnetwork(Fig.2(e),CNCG
+shows a competitive performance with CELF++, outperforming
+the other algorithms when kis bigger than 35. In Brightkite
+network(Fig.2(f)),whentheseednodessize kisbiggerthan
+10,LIRalgorithmcannotfindenoughlocalleadersasseednodes,
+resultinginthesmallestinfluencespread.InWordnetnetwork
+(Fig.2(g)),CELF++showsthebestperformance,withourCNCG
+comesthesecond.
+Basedontheaboveexperimentalresults,wefoundthat:(1)
+Thescalesandstructurecharacteristicsofgraphscansignificantly
+affecttheinfluencespreadofLIRandDegreealgorithms;(2)Both
+DegreeDiscount and ProbDegree are the improved versions of
+theDegreealgorithm,therefore,theyshowabetterperformance
+thanthatoforiginalDegreealgorithm;(3)Comparedwithother
+sixalgorithms,bothCELF++andCNCGalgorithmsshowstableperformancewiththevariationofseednodessize k;(4)CNCG
+exhibitsahigherinfluencespreadthanthatofNCGalgorithms.
+Thelargerthecommunitynumbersingraphs,thegreaterthe
+performanceimprovement.
+Secondly,weevaluatetheinfluencespreadofdifferentalgo-
+rithmswiththevariationoftheinfluenceprobability p.Theseed
+nodessizekisset50.Accordingtothespreadingthresholds pc
+ofdifferentnetworksshowninTable2,werangetheinfluence
+probabilityofNetScienceandPowernetworksbetween0.05and
+0.5withthesteplength0.05.Likewise,theinfluenceprobability
+ofYeastandCaGrQcnetworksissetbetween0.01and0.09with
+thesteplength0.01.ThecorrespondingrangeofBrightkiteand
+Wordnetnetworksissetbetween0.005and0.05withthestep
+length0.005.Fig.3showsthecorrespondingresultsonseven
+networks.X-axisrepresentstheinfluenceprobability pandY-axis
+referstotheinfluencespread.
+Generally, the experimental results in Fig. 3 are similar to
+thoseinFig.2.Withthevariationofinfluenceprobability p,CNCG
+almost exhibits the best influence spread on seven networks,
+outperformingotheralgorithms.Whentheinfluenceprobability p
+isnearthespreadingthreshold pcofthecorrespondingnetwork,
+theinfluencespreaddifferenceofeightmethodsisalmostthe
+mostobvious,especiallyforNetHeptnetwork(Fig.3(e))whose
+pcvalueis0.075.Aninterestingphenomenonisthatwhenthe
+influenceprobabilityisaround pc,CELF++showsgoodperfor-
+mance.However,whentheprobabilityisfarfromthe pc,the
+performanceofCLEF++getsworse,sometimesevenlowerthan
+theclassicDDalgorithm.Forexample,asFig.3(a)shows,whenp
+isbetween0.3and0.4,CELF++isobviouslybetterthantheother
+sevenalgorithms.Inothercases,CELF++isworsethanCNCG(for
+p>0.4)orevenworsethanmostalgorithms(for p<0.2).It
+revealsthattheperformanceofCELF++(andotherGreedy-based
+algorithms)ishighlyassociatedwiththeinfluenceprobability.
+It has to recalculate the seeds when the influence probability
+changesoritsperformancewouldnotbeguaranteed(sometimes
+even worse than some simple heuristic algorithms). However,
+ourproposedCNCGalgorithmselectsseedswithoutknowingthe
+influenceprobability,showingabettergenerality.
+Thirdly, we evaluate the spreading speed of different algo-
+rithms,whichcanberevealedbythenumberofactivatednodes
+ateachtimestepofthediffusionprocess.Theseednodessize kis
+set50.Fig.4showsthecorrespondingresultsonfournetworks,
+including NetScience, CaGrQc, Brightkite and Wordnet. X-axis
+representsthetimestepand Y-axisreferstotheinfluencespread.
+As shown in Fig. 4, the influence spread of eight methods
+increasesteadilyduringthediffusionprocess.Thebiggerthetime
+step,thelargertheinfluencespread.Somedegree-basedmeth-
+ods,suchasDegreeandDegreeDiscount,tendtoselectthenodes
+with more neighbors as seeds, thus, they can obtain a higher
+influencespreadatthebeginningofthediffusionprocess.But,
+theirspreadingspeedwillslowdownafterseveraltimesteps.
+ThisphenomenoncanalsobefoundinCaGrQc,Brightkiteand
+Wordnetnetworks.BecausethescaleofNetScienceisverysmall,
+theinfluencespreadofProbDegree,DegreeDiscount,CoFIM,NCG
+andCNCGhardlyincreaseanymorewhenthetimestepisbig-
+ger than 4. NCG and CNCG methods may not obtain the best
+influencespreadattheinitialtimestep,buttheyexhibitafaster
+growthafterwardsthanthatofothermethods.InCaGrQcnet-
+work(Fig.4(b))andBrightkitenetwork(Fig.4(c)),theperfor-
+manceofCNCGwilloutperformotheralgorithmswhenthetime
+step is bigger than 4 and 6. Even CELF++ would achieve high
+influencespreadattheendofthespreadingprocessjustasFig.2
+shows, its spreading speed is rather slow compared with the
+otheralgorithms.
+332
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Fig. 2.Theinfluencespreadofeightalgorithmsonsevennetworkswiththevariationofseednodessize kundertheUICmodel.
+4.4. TestsundertheWICmodel
+Inthissubsection,weevaluatetheinfluencespreadofourpro-
+posedCNCGapproachundertheWICmodelandcompareitwith
+thebaselinealgorithms.WestillruntheMonte-Carlosimulation
+10,000timestoobtainthenear-stableinfluencespread.Theseed
+nodessizekrangesfrom5to50.Fig.5showsthecorresponding
+resultsonsevennetworks,includingNetScience,Yeast,Power,
+CaGrQc,NetHept,BrightkiteandWordnet.X-axisrepresentsthe
+seednodessize kandY-axisreferstotheinfluencespread.
+TheexperimentalresultsundertheWICmodelaresimilarto
+thoseundertheUICmodel.Withthevariationofseednodessizek,CELF++andCNCGexhibitthebestinfluencespreadonseven
+networks,outperformingothersixalgorithms.Forsimplicity,we
+willnotrepeatithere.Whatneedstobepointedoutinparticular
+isthat:comparedwithUICmodel,theinfluencespreadofProbD
+methoddeclinedsignificantlyundertheWICmodel.Thereason
+isdescribedasfollows:inWICmodel,theinfluenceprobability
+thatnodeuaffectsnode υisthereciprocalof υ’sdegree.When
+two large-degree nodes directly connect with each other, the
+influenceprobabilitybetweenthemisverysmall.Inotherwords,
+WICmodelisnotsensitivetotherich-clubphenomenaandthe
+rich-clubeffectisrelativelyweak.Thus,alarge-degreenodecan
+stillbringaconsiderableinfluencespreadevenifitsneighbors
+333
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Fig. 3.TheinfluencespreadofeightalgorithmsonsevennetworkswiththevariationofinfluenceprobabilityundertheUICmodel,seednodessize k=50.
+havealreadybeenselectedasseeds.However,ProbDmethodwill
+deleteonenode’sneighborsdirectlyafteritisselectedasseed.
+ThissimplestrategyisnotsuitableforWICmodel,leadingtothe
+degradationofinfluencespread.Thesimilarphenomenahasbeen
+foundinourpreviousworks[18]and[15].
+AsFig.5shown,theinfluencespreadofsomecomparedalgo-
+rithmsisrathercloseonsomenetworks.Forsimplicity,weonly
+detailthenumericalresultsofCaGrQcnetwork(Fig.5(d))fora
+clearercomparison.Table3showstheinfluencespreadofCoFIM,
+CELF++,NCGandCNCGmethodsonthisnetwork.Weusethebold
+fonttomarkthemaximumvalue.ForCaGrQcnetwork,CELF++andCNCGaretop-twoalgorithmsforalmostallseednodessize
+kandCNCGisslightlybetterthanCELF++when kisbigger.
+4.5. Testonoverlappingnodes
+Inthissubsection,wefurtheranalyzethesignificanceofthe
+overlapping nodes in our proposed approach by a case study
+ontheNetHeptnetwork.Asalreadyintroduced,NCGviewsthe
+wholenetworkasasinglecommunity.Inotherwords,noneof
+theseednodesinNCGwouldbenefitfromtheoverlappingbonus
+in Definition 2. However, CNCG first detects the overlapping
+communitystructureandthencalculatesthenodecoverage.If
+334
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Fig. 4.ThespreadingspeedofeightalgorithmsonfournetworksundertheUICmodel, k=50.
+Table 3
+TheinfluencespreadoffouralgorithmsonCaGrQcnetwork.
+k 5 10 15 20 25 30 35 40 45 50
+CoFIM 130.96203.02 298.91 371.97 436.02 501.52 556.30 608.82 656.53 704.02
+CELF++ 130.55 210.52 299.26 372.53 439.76 502.53 559.49609.38 658.05 715.68
+NCG 129.15 209.13 284.33 367.96 430.49 500.85 557.03 603.57 653.13 700.22
+CNCG 129.13 206.98 292.70 371.06 437.44 503.53558.95 610.29 665.00 717.79
+anodeisanoverlappingnode,itscoveragewouldbetheunion
+fromdifferentcommunities,whichhasanadvantagecompared
+withnodesfromasinglecommunity.
+NetHeptnetworkhas15233nodes,while5514ofthemare
+identifiedasoverlappingnodesinourproposedCNCGmethod.
+WecomparetheseednodesselectedbyCNCGandNCGtoreveal
+whetherwouldCNCGselectmoreoverlappingnodesandthus
+improvetheinfluencespread.Withtheincreasingof k,wecount
+howmanyoverlappingnodesareselectedasseednodesbyNCG
+andCNCG.CorrespondingResultsareshowninTable4.
+AsshowninTable4,when kis50,NCGselects6overlapping
+nodeswhileCNCGselects43overlappingnodes.Itimpliesthat
+overlappingnodesaremorefrequentlyselectedinourproposed
+CNCGmethod,whichisinaccordancewithDefinition2.Besides,
+theinfluencespreadofCNCGisalmostalwaysbetterthanNCG
+on NetHept network (Figs. 2(e), 3(e) and 5(e)), no matter the
+influenceprobabilityorthespreadingmodel.Especiallywhen k
+is5undertheWICmodel,theinfluencespreadofCNCGis181.28
+whilethatofNCGisonly160.83.
+Therefore,puttingemphasisontheseoverlappingnodesin-
+deed improves the accuracy of seed selection and the perfor-
+manceofinfluencespread.
+4.6. Runningtimecomparison
+Inordertofurthercomparetheperformanceofthesemethods,
+Fig.6liststherunningtimeofdifferentalgorithmsonBrightkite
+andWordnetnetworks.AllmethodsareimplementedinMatlab
+R2018b.AsshowninFig.6,theCELF++isthemosttime-consuming.For
+CNCGmethod,itneedstocalculatetheshortestpathbetween
+nodes when constructs the topological potential field, which
+takesthemosttimeofthemethod.Therefore,CNCGneedsmore
+runningtimethanotherthreeheuristicmethods(LIR,ProbDand
+DD)andslightlyslowerthanCoFIM.However,comparedwith
+NCGwhichviewsthewholenetworkasasinglecommunity,the
+overalltimeofCNCGisreducedsignificantlyalthoughweneed
+topayextratimetopartitionwholegraphsintocommunities.
+Thereasonisdescribedasfollows:aftercommunitypartition,the
+nodecoveragegainofeachnodeisevaluatedwithinitslocalcom-
+munityratherthanthewholenetwork,leadingtoaconsiderable
+declineofnodecoveragegaincalculationcomplexity.
+5. Conclusions
+Developingeffectivealgorithmsforinfluencemaximizationis
+stillachallengingproblem.Inthispaper,weproposeaninflu-
+encemaximizationapproachbasedonoverlappingcommunity
+detectionandnodecoveragegainevaluation.Wefirstpartition
+thesocialgraphintooverlappingcommunitieswithanalgorithm
+ofnodelocationanalysisintopologicalpotentialfieldandthen
+evaluatetheinfluenceofeachnodelocallythroughnodecoverage
+gain.Theseednodesareidentifiedbyexploitingthedetected
+communitystructureandpre-designedseedselectionstrategy.
+TheexperimentalresultsundertheUICmodelandWICmodel
+prove that our proposed approach can accurately identify the
+influential seeds to maximize the influence spread. Especially,
+weshowthatoverlappingnodesareimportantfortheIMprob-
+lem.Puttingemphasisontheseoverlappingnodescoldimprove
+335
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Fig. 5.Theinfluencespreadofeightalgorithmsonsevennetworkswiththevariationofseednodessize kundertheWICmodel.
+Table 4
+ThenumberofoverlappingnodesandinfluencespreadonNetHeptnetwork.
+k 5 10 15 20 25 30 35 40 45 50
+NCG 0 1 2 2 3 4 5 6 6 6
+UIC 289.78 339.08 377.21 408.89 434.90 455.91 477.06 503.97 523.79 541.72
+WIC 160.83 309.08 412.47 502.27 585.33 665.39 743.90 815.91 887.39 942.36
+CNCG 3 8 13 18 22 26 29 34 39 43
+UIC 288.93 340.13 377.73 409.50 434.63 455.05 476.08 505.54 524.88 547.14
+WIC 181.28 313.31 421.54 517.87 598.88 686.79 756.18 827.43 896.88 955.69
+336
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Fig. 6.RunningtimeofdifferentmethodsonBrightkiteandWordnetnetworks.
+theaccuracyofseedselectionandtheperformanceofinfluence
+spread.Inthefuture,wewilldesignamoreefficientparallelalgo-
+rithmtoreducetherunningtimeoftheshortestpathcalculation
+betweennodes,thus,wecanfurtherimprovetheefficiencyofour
+proposedCNCGapproach.
+Declaration of competing interest
+Theauthorsdeclarethattheyhavenoknowncompetingfinan-
+cialinterestsorpersonalrelationshipsthatcouldhaveappeared
+toinfluencetheworkreportedinthispaper.
+Acknowledgment
+ThisworkwassupportedbytheFundamentalResearchFunds
+fortheCentralUniversities,China(grantNo.2019XKQYMS85).
+References
+[1] S.Peng,Y.Zhou,L.Cao,S.Yu,J.Niu,W.Jia,Influenceanalysisinsocial
+networks:Asurvey,J.Netw.Comput.Appl.106(2018)17–32.
+[2] M. Li, X. Wang, K. Gao, S. Zhang, A survey on information diffusion in
+online social networks: Models and methods, Information 8 (4) (2017)
+118.
+[3] Y.Li,J.Fan,Y.Wang,K.-L.Tan,Influencemaximizationonsocialgraphs:
+Asurvey,IEEETrans.Knowl.DataEng.30(10)(2018)1852–1872.
+[4] S.S.Singh,A.Kumar,K.Singh,B.Biswas,C2im:Communitybasedcontext-
+aware influence maximization in social networks, Physica A 514 (2019)
+796–818.
+[5] X.Li,X.Cheng,S.Su,C.Sun,Community-basedseedsselectionalgorithm
+for location aware influence maximization, Neurocomputing 275 (2018)
+1601–1613.
+[6] H.Huang,H.Shen,Z.Meng,Community-basedinfluencemaximizationin
+attributednetworks,Appl.Intell.50(2)(2020)354–364.
+[7] S.Chen,J.Fan,G.Li,J.Feng,K.-l.Tan,J.Tang,Onlinetopic-awareinfluence
+maximization,Proc.VLDBEndow.8(6)(2015)666–677.
+[8] S. Banerjee, M. Jenamani, D.K. Pratihar, Combim: A community-based
+solution approach for the budgeted influence maximization problem,
+ExpertSyst.Appl.125(2019)1–13.
+[9] A.Bozorgi,S.Samet,J.Kwisthout,T.Wareham,Community-basedinfluence
+maximization in social networks under a competitive linear threshold
+model,Knowl.-BasedSyst.134(2017)149–158.
+[10] M.Khajehnejad,A.A.Rezaei,M.Babaei,J.Hoffmann,M.Jalili,A.Weller,
+Adversarialgraphembeddingsforfairinfluencemaximizationoversocial
+networks, in: Proceedings of the 29th International Joint Conference on
+ArtificialIntelligence,2020.[11] D. Kempe, J. Kleinberg, É. Tardos, Maximizing the spread of influence
+through a social network, in: Proceedings of the Ninth ACM SIGKDD
+InternationalConferenceonKnowledgeDiscoveryandDataMining,2003,
+pp.137–146.
+[12] W.Chen,Y.Wang,S.Yang,Efficientinfluencemaximizationinsocialnet-
+works,in:Proceedingsofthe15thACMSIGKDDInternationalConference
+onKnowledgeDiscoveryandDataMining,2009,pp.199–208.
+[13] J.Leskovec,A.Krause,C.Guestrin,C.Faloutsos,J.VanBriesen,N.Glance,
+Cost-effectiveoutbreakdetectioninnetworks,in:Proceedingsofthe13th
+ACMSIGKDDInternationalConferenceonKnowledgeDiscoveryandData
+Mining,2007,pp.420–429.
+[14] A.Goyal,W.Lu,L.V.Lakshmanan,Celf++optimizingthegreedyalgorithm
+for influence maximization in social networks, in: Proceedings of the
+20thInternationalConferenceCompaniononWorldWideWeb,2011,pp.
+47–48.
+[15] X. Rui, X. Yang, J. Fan, Z. Wang, A neighbour scale fixed approach for
+influence maximization in social networks, Computing 102 (2) (2020)
+427–449.
+[16] D.Liu,Y.Jing,J.Zhao,W.Wang,G.Song,Afastandefficientalgorithm
+forminingtop-knodesincomplexnetworks,Sci.Rep.7(2017)43330.
+[17] D.-L.Nguyen,T.-H.Nguyen,T.-H.Do,M.Yoo,Probability-basedmulti-hop
+diffusion method for influence maximization in social networks, Wirel.
+Pers.Commun.93(4)(2017)903–916.
+[18] X. Rui, F. Meng, Z. Wang, G. Yuan, A reversed node ranking approach
+forinfluencemaximizationinsocialnetworks,Appl.Intell.49(7)(2019)
+2684–2698.
+[19] S. Zhou, R.J. Mondragón, The rich-club phenomenon in the internet
+topology,IEEECommun.Lett.8(3)(2004)180–182.
+[20] Y.Wang,G.Cong,G.Song,K.Xie,Community-basedgreedyalgorithmfor
+miningtop-kinfluentialnodesinmobilesocialnetworks,in:Proceedings
+ofthe16thACMSIGKDDInternationalConferenceonKnowledgeDiscovery
+andDataMining,2010,pp.1039–1048.
+[21] S.Cheng,H.Shen,J.Huang,G.Zhang,X.Cheng,Staticgreedy:solvingthe
+scalability-accuracy dilemma in influence maximization, in: Proceedings
+ofthe22ndACMInternationalConferenceonInformation&Knowledge
+Management,2013,pp.509–518.
+[22] K.Jung,W.Heo,W.Chen,Irie:Scalableandrobustinfluencemaximization
+insocialnetworks,in:2012IEEE12thInternationalConferenceonData
+Mining,IEEE,2012,pp.918–923.
+[23] S.Rani,M.Mehrotra,Communitydetectioninsocialnetworks:Literature
+review,J.Inf.Knowl.Manage.18(02)(2019)1950019.
+[24] K.Rahimkhani,A.Aleahmad,M.Rahgozar,A.Moeini,Afastalgorithmfor
+findingmostinfluentialpeoplebasedonthelinearthresholdmodel,Expert
+Syst.Appl.42(3)(2015)1353–1361.
+[25] E. Bagheri, G. Dastghaibyfard, A. Hamzeh, Fsim: A fast and scalable
+influence maximization algorithm based on community detection, Int. J.
+Uncertain.FuzzinessKnowl.-BasedSyst.26(03)(2018)379–396.
+[26] J.Shang,S.Zhou,X.Li,L.Liu,H.Wu,Cofim:Acommunity-basedframe-
+work for influence maximization on large-scale networks, Knowl.-Based
+Syst.117(2017)88–100.
+[27] J. Shang, H. Wu, S. Zhou, J. Zhong, Y. Feng, B. Qiang, Impc: Influence
+maximizationbasedonmulti-neighborpotentialincommunitynetworks,
+PhysicaA512(2018)1085–1103.
+[28] A. Bozorgi, H. Haghighi, M.S. Zahedi, M. Rezvani, Incim: A community-
+based algorithm for influence maximization problem under the linear
+thresholdmodel,Inf.Process.Manage.52(6)(2016)1188–1199.
+[29] M. Jalayer, M. Azheian, M.A.M.A. Kermani, A hybrid algorithm based on
+community detection and multi attribute decision making for influence
+maximization,Comput.Ind.Eng.120(2018)234–250.
+[30] W.Zhi-Xiao,L.Ze-chao,D.Xiao-fang,T.Jin-hui,Overlappingcommunity
+detectionbasedonnodelocationanalysis,Knowl.-BasedSyst.105(2016)
+225–235.
+[31] A.Arora,S.Galhotra,S.Ranu,Debunkingthemythsofinfluencemaximiza-
+tion:Anin-depthbenchmarkingstudy,in:Proceedingsofthe2017ACM
+InternationalConferenceonManagementofData,2017,pp.651–666.
+[32] Y.Li,J.Fan,Y.Wang,K.-L.Tan,Influencemaximizationonsocialgraphs:
+Asurvey,IEEETrans.Knowl.DataEng.30(10)(2018)1852–1872.
+[33] Z.Wang,Z.Li,G.Yuan,Y.Sun,X.Rui,X.Xiang,Trackingtheevolutionof
+overlappingcommunitiesindynamicsocialnetworks,Knowl.-BasedSyst.
+157(2018)81–97.
+[34] S. Brin, L. Page, The anatomy of a large-scale hypertextual web search
+engine,Comput.Netw.ISDNSyst.30(1998)107–117.
+[35] J.Ok,Y.Jin,J.Shin,Y.Yi,Onmaximizingdiffusionspeedinsocialnetworks:
+impactofrandomseedingandclustering,in:The2014ACMInternational
+Conference on Measurement and Modeling of Computer Systems, 2014,
+pp.301–313.
+[36] F.Radicchi,C.Castellano,Fundamentaldifferencebetweensuperblockers
+andsuperspreadersinnetworks,Phys.Rev.E95(1)(2017)012318.
+337
+
+Z.Wang,C.Sun,J.Xietal. FutureGenerationComputerSystems118(2021)327–338
+Zhixiao WangreceivedhisPh.D.degreeintheDepart-
+ment of Computer Science and Engineering at Tongji
+Universityin2011.Currently,heservedasaprofessor
+atSchoolofComputerScienceandTechnologyinChina
+University of Mining and Technology. He has pub-
+lishedmorethan30papersininternationalconferences
+and journals. His research interests include complex
+network,socialnetworkanalysisanddatamining.
+Chengcheng Sun is a Ph.D. candidate at School of
+ComputerScienceandTechnology,ChinaUniversityof
+MiningandTechnology.Hisresearchinterestsinclude
+socialnetworkanalysis,graphrepresentationlearning
+anddatamining.
+Jingke XiisanAssociateProfessorofCollegeofCom-
+puter Science and Technology, China University of
+MiningandTechnology.HereceivedhisPh.D.degree
+atChinaUniversityofMiningTechnologyin2012.His
+research interests include community detection and
+datamining.
+Xiaocui LireceivedtheB.S.degreeincomputerscience
+andtechnology,andtheM.S.degreeincomputerappli-
+cationtechnologyfromtheChinaUniversityofMining
+andTechnology,Xuzhou,China,in2010,and2013,re-
+spectively.SheiscurrentlypursuingthePh.D.degreein
+dataminingandprivacyprotectionfromtheHuazhong
+University of Science and Technology, Wuhan, China.
+Hercurrentresearchinterestsincludeclusteringalgo-
+rithm,machinelearning.Shehaspublishedpapersin
+WWWJ,DASFAAandNCAA.
+338
+
